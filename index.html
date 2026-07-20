@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreakStorm | Build Your Winning Habit</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+    <div id="toast-container"></div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle Theme">🌓</button>
+
+    <!-- SPA Router Container -->
+    <div id="app-container">
+
+        <!-- View: Landing & Auth -->
+        <section id="view-landing" class="view active">
+            <div class="container landing-container">
+                <div class="hero-section text-center-mobile">
+                    <h1 class="hero-title"><span class="text-gradient pulse-glow">StreakStorm</span></h1>
+                    <p class="hero-subtitle">Transform your daily discipline into a game-like growth system. Earn XP,
+                        track streaks, and level up your habits.</p>
+                    <div class="features mt-4">
+                        <span class="feature-pill">🎯 Goal Tracking</span>
+                        <span class="feature-pill">🔥 Daily Streaks</span>
+                        <span class="feature-pill">⚡ Storm Mode</span>
+                    </div>
+                </div>
+
+                <div class="auth-section">
+                    <div class="glass-card auth-card slide-up">
+                        <div class="auth-toggle">
+                            <button class="toggle-btn active" id="showLogin">Login</button>
+                            <button class="toggle-btn" id="showRegister">Register</button>
+                        </div>
+
+                        <!-- Login Form -->
+                        <form id="loginForm" class="auth-form fade-in">
+                            <div class="form-group">
+                                <label for="loginIdent">Email or Username</label>
+                                <input type="text" id="loginIdent" class="form-control"
+                                    placeholder="Enter username or email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPass">Password</label>
+                                <input type="password" id="loginPass" class="form-control" placeholder="Enter password"
+                                    required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mt-2">Enter the Storm</button>
+                            <p class="demo-notice mt-4 text-center text-secondary" style="font-size: 0.8rem;">
+                                Note: If no backend server is running, the app will automatically switch to <span
+                                    class="text-gradient">Offline Demo Mode</span> to showcase the UI. Use any
+                                credentials to log in.
+                            </p>
+                        </form>
+
+                        <!-- Register Form -->
+                        <form id="registerForm" class="auth-form fade-in hidden">
+                            <div class="form-group">
+                                <label for="regUsername">Username</label>
+                                <input type="text" id="regUsername" class="form-control" placeholder="Choose a username"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label for="regEmail">Email</label>
+                                <input type="email" id="regEmail" class="form-control" placeholder="Enter email address"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label for="regPass">Password</label>
+                                <input type="password" id="regPass" class="form-control" placeholder="Create a password"
+                                    required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mt-2">Start Journey</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section> <!-- End Landing View -->
+
+
+        <!-- View: Onboarding / Setup -->
+        <section id="view-setup" class="view hidden">
+            <div class="container h-100 flex-center">
+                <div class="glass-card setup-container slide-up">
+                    <div class="setup-header">
+                        <h2><span class="text-gradient">Configure Your Journey</span></h2>
+                        <p class="text-secondary mt-2">Tell us your goals to properly configure the Storm Engine.</p>
+                    </div>
+
+                    <form id="setupForm" class="mt-4">
+                        <div class="form-group">
+                            <label>Select Category (Multiple Choice Allowed)</label>
+                            <div class="category-grid mt-2" id="categoryGrid">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                        <div class="form-group hidden" id="customCategoryContainer">
+                            <label for="customCategoryInput" class="text-electric-blue">Define Custom Category</label>
+                            <input type="text" id="customCategoryInput" class="form-control"
+                                placeholder="e.g. Graphic Design, Meditation, etc.">
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="targetGoal">Ultimate Goal</label>
+                                <input type="text" id="targetGoal" class="form-control"
+                                    placeholder="e.g. Pick a category first" list="goalSuggestions" required>
+                                <datalist id="goalSuggestions"></datalist>
+                            </div>
+                            <div class="form-group">
+                                <label for="availableHours">Daily Dedicated Hours</label>
+                                <input type="number" id="availableHours" class="form-control" step="0.5" min="1"
+                                    max="16" value="2" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="difficulty">Intensity / Difficulty</label>
+                            <select id="difficulty" class="form-control">
+                                <option value="Casual">Casual</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Hardcore">Hardcore</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-4">Ignite the Storm</button>
+                    </form>
+                </div>
+            </div>
+        </section> <!-- End Setup View -->
+
+
+        <!-- View: Main Dashboard -->
+        <section id="view-dashboard" class="view hidden">
+            <div class="container pt-4 pb-4">
+                <header class="dashboard-header glass-card mb-4 slide-down flex justify-between items-center">
+                    <div class="brand flex items-center gap-2">
+                        <button id="mobileMenuBtn" class="btn btn-secondary btn-sm mobile-only">☰</button>
+                        <h2><span class="text-gradient">StreakStorm</span></h2>
+                    </div>
+                </header>
+
+                <div class="dashboard-layout fade-in delay-1">
+
+                    <!-- Global Navigation Sidebar -->
+                    <nav class="glass-card main-nav flex-col p-4" id="mainNav">
+                        <div class="nav-links flex-col gap-2">
+                            <button class="nav-btn active" data-target="tab-overview">📊 Habits & Streaks</button>
+                            <button class="nav-btn" data-target="tab-timetable">📅 Smart Timetable</button>
+                            <button class="nav-btn" data-target="tab-achievements">🏆 Badges</button>
+                            <button class="nav-btn" data-target="tab-analytics">📈 Analytics</button>
+                            <button class="nav-btn" data-target="tab-leaderboard">🌍 Leaderboard</button>
+                            <button class="nav-btn" data-target="tab-challenges">⚔️ Challenges</button>
+                            <button class="nav-btn" data-target="tab-focus">⏱️ Focus Mode</button>
+                            <button class="nav-btn" id="changePathBtn" style="color:var(--electric-blue)">⚙️ Change Categories</button>
+                            <button class="nav-btn" id="logoutBtn" style="color:var(--danger)">Logout</button>
+                        </div>
+                    </nav>
+
+                    <!-- Main Content Area -->
+                    <main class="dashboard-main relative w-100">
+
+                        <!-- TAB: Overview -->
+                        <div id="tab-overview" class="tab-content active grid-layout-overview">
+                            <aside class="glass-card user-profile flex-col-center">
+                                <div class="level-badge-wrapper pulse-glow" id="levelContainer">
+                                    <div class="level-badge" id="levelIcon" style="font-size:2rem;">B</div>
+                                </div>
+                                <h3 class="mt-3 text-white text-center" id="userLevel">Beginner Level</h3>
+                                <div class="storm-level text-center mt-2 mb-4">
+                                    Current Rank: <strong id="stormLevelName" class="text-electric-blue">Calm</strong>
+                                    <span id="stormIcon">☁</span>
+                                </div>
+
+                                <div class="xp-section w-100 text-left">
+                                    <div class="flex justify-between task-meta mb-2">
+                                        <span>XP Progress</span>
+                                        <span><span id="currentXp">0</span> / <span id="nextLevelXp">300</span></span>
+                                    </div>
+                                    <div class="xp-bar-container">
+                                        <div class="xp-bar" id="xpBar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </aside>
+
+                            <main class="dashboard-main flex flex-col gap-4">
+                                <div class="glass-card p-4">
+                                    <div class="flex justify-between items-center mb-4 border-bottom pb-3">
+                                        <h3 class="flex items-center gap-2">⚔️ Daily Goals</h3>
+                                        <button class="btn btn-primary btn-sm" onclick="openHabitModal()">+ New
+                                            Habit</button>
+                                    </div>
+                                    <ul class="task-list mt-3" id="taskList">
+                                        <!-- Populated via JS -->
+                                        <li class="text-center text-secondary py-4">No tasks yet. Ready to start
+                                            building?</li>
+                                    </ul>
+                                </div>
+
+                                <div class="glass-card p-4 fade-in delay-1">
+                                    <div class="flex justify-between items-center mb-4 border-bottom pb-3">
+                                        <h3 class="flex items-center gap-2">⚡ Strategic Action Plan</h3>
+                                        <div class="text-sm text-secondary">Path: <strong id="actionCategoryName" class="text-white">General</strong></div>
+                                    </div>
+                                    <div id="actionPlanContent" class="action-widget-grid grid-2 gap-4 mt-3">
+                                        <!-- Populated via JS -->
+                                    </div>
+                                </div>
+
+                                <div class="glass-card p-4 fade-in delay-1">
+                                    <h3 class="mb-4">📈 Weekly Productivity</h3>
+                                    <div style="height: 250px;">
+                                        <canvas id="overviewXpChart" class="xp-chart-canvas"></canvas>
+                                    </div>
+                                </div>
+                            </main>
+                        </div>
+
+                        <!-- TAB: Smart Timetable -->
+                        <div id="tab-timetable" class="tab-content hidden flex-col gap-4">
+                            <div class="glass-card p-4">
+                                <h3 class="mb-4">📅 Smart Timetable Generator</h3>
+                                <div class="flex gap-2 mb-4">
+                                    <button class="btn btn-primary btn-sm flex-1" onclick="generateTimetable(30)">30
+                                        Days</button>
+                                    <button class="btn btn-secondary btn-sm flex-1" onclick="generateTimetable(180)">6
+                                        Months</button>
+                                    <button class="btn btn-secondary btn-sm flex-1" onclick="generateTimetable(365)">1
+                                        Year</button>
+                                </div>
+                                <div id="timetableResult" class="timetable-grid">
+                                    <p class="text-secondary text-center p-4">Select a duration above to
+                                        generate your customized battle plan.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: Achievements -->
+                        <div id="tab-achievements" class="tab-content hidden flex-col gap-4">
+                            <div class="glass-card p-4">
+                                <h3 class="mb-4">🏆 Earned Badges</h3>
+                                <div class="badge-list" id="badgeContainer">
+                                    <!-- Badges populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: Analytics & Streaks -->
+                        <div id="tab-analytics" class="tab-content hidden flex-col gap-4">
+                            <div class="grid-2 gap-4">
+                                <div class="glass-card p-4 flex flex-col">
+                                    <h3 class="mb-4">📈 Weekly Productivity</h3>
+                                    <div style="height: 250px;">
+                                        <canvas id="weeklyProductivityChart" class="xp-chart-canvas"></canvas>
+                                    </div>
+                                </div>
+                                <div class="glass-card p-4 flex flex-col">
+                                    <h3 class="mb-4">🎯 Habit Completion Rate</h3>
+                                    <div style="height: 250px;">
+                                        <canvas id="habitCompletionChart" class="task-chart-canvas"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- New: Streak Gain & Loss Widget -->
+                            <div class="glass-card p-4">
+                                <h3 class="mb-4 flex justify-between items-center">
+                                    <span>🔥 Streak Gains & Losses</span>
+                                    <span class="text-sm text-secondary">Last 30 Days</span>
+                                </h3>
+                                <div class="grid-2 gap-4 items-center">
+                                    <div class="flex-col gap-4">
+                                        <div class="glass-card p-3 border-electric" style="background: rgba(16, 185, 129, 0.1);">
+                                            <div class="text-sm text-secondary">Total Gains</div>
+                                            <div class="text-2xl font-bold text-success">+<span id="gainValue">0</span> XP</div>
+                                            <div class="text-xs mt-1">From held streaks</div>
+                                        </div>
+                                        <div class="glass-card p-3" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger);">
+                                            <div class="text-sm text-secondary">Total Losses</div>
+                                            <div class="text-2xl font-bold text-danger">-<span id="lossValue">0</span> XP</div>
+                                            <div class="text-xs mt-1">Missed days / broken streaks</div>
+                                        </div>
+                                        <div class="glass-card p-3 bg-primary text-white">
+                                            <div class="text-sm opacity-80">Consistency Rate</div>
+                                            <div class="text-2xl font-bold"><span id="completionRate">0</span>%</div>
+                                            <div class="text-xs mt-1"><span id="perfectDays">0</span> Perfect Days</div>
+                                        </div>
+                                    </div>
+                                    <div style="height: 220px;">
+                                        <canvas id="streakPieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: Leaderboard -->
+                        <div id="tab-leaderboard" class="tab-content hidden flex-col gap-4">
+                            <div class="glass-card p-4">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3>🌍 Global Hunters Leaderboard</h3>
+                                    <div class="badge bg-secondary p-2 rounded text-xs font-bold pulse-glow text-white">LIVE</div>
+                                </div>
+                                
+                                <!-- Podium Display for Top 3 -->
+                                <div id="podiumDisplay" class="podium-container">
+                                    <!-- Populated via JS -->
+                                </div>
+
+                                <!-- Standard Gamified List -->
+                                <div class="leaderboard-list">
+                                    <div id="multiLeaderboardData" class="flex-col gap-2">
+                                        <!-- Populated via JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: Challenges -->
+                        <div id="tab-challenges" class="tab-content hidden flex-col gap-4">
+                            <div class="glass-card p-4">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3>⚔️ Community Challenges</h3>
+                                    <button class="btn btn-primary btn-sm" onclick="openChallengeModal()">Create
+                                        Challenge</button>
+                                </div>
+                                <div id="challengesContainer" class="grid-2 gap-4">
+                                    <li class="col-span-2 text-center text-secondary py-4">Loading community
+                                        challenges...</li>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: Focus Mode -->
+                        <div id="tab-focus" class="tab-content hidden flex-col gap-4">
+                            <div class="glass-card p-4 focus-container text-center">
+                                <h3>⏱️ Distraction Blocker Timer</h3>
+                                <p class="text-secondary text-center max-w-md mx-auto mt-2">Activate Fullscreen Focus
+                                    Mode. If you minimize or switch tabs to check social media, your current session
+                                    will be compromised!</p>
+                                <div class="timer-display mt-4" id="timerDisplay"
+                                    style="font-size: 4rem; font-weight: bold; color: var(--electric-blue);">25:00</div>
+                                <div class="flex justify-center gap-4 mt-4">
+                                    <button class="btn btn-primary btn-lg" id="startFocusBtn"
+                                        onclick="startFocusMode()">Start & Lock Screen</button>
+                                    <button class="btn btn-danger btn-lg hidden" id="stopFocusBtn"
+                                        onclick="stopFocusMode()">Abdicate</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </main>
+                </div> <!-- End Dashboard Layout -->
+            </div>
+        </section> <!-- End Dashboard View -->
+
+    </div>
+
+
+
+    <!-- Create Habit Modal -->
+    <div id="habitModal" class="modal hidden"
+        style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;display:none;align-items:center;justify-content:center;">
+        <div class="glass-card p-4" style="width:400px;">
+            <h3 class="mb-4">Add New Habit</h3>
+            <div class="form-group">
+                <label>Category / Domain</label>
+                <input type="text" id="newHabitCategory" class="form-control" placeholder="e.g. Study, Fitness, Coding">
+            </div>
+            <div class="form-group mt-3">
+                <label>Habit Title</label>
+                <input type="text" id="newHabitTitle" class="form-control" placeholder="e.g. Read 10 pages">
+            </div>
+            <div class="form-group mt-3">
+                <label>Scheduled Time</label>
+                <input type="time" id="newHabitTime" class="form-control" value="12:00">
+            </div>
+            <div class="flex justify-between mt-4">
+                <button class="btn btn-secondary"
+                    onclick="document.getElementById('habitModal').style.display='none'">Cancel</button>
+                <button class="btn btn-primary" onclick="submitNewHabit()">Create Habit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Challenge Modal -->
+    <div id="challengeModal" class="modal hidden"
+        style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;display:none;align-items:center;justify-content:center;">
+        <div class="glass-card p-4" style="width:400px;">
+            <h3 class="mb-4">Launch Challenge</h3>
+            <div class="form-group">
+                <label>Challenge Name</label>
+                <input type="text" id="newChallengeName" class="form-control" placeholder="e.g. 7-Day Pushup Challenge">
+            </div>
+            <div class="form-group mt-3">
+                <label>Category</label>
+                <input type="text" id="newChallengeCategory" class="form-control" placeholder="e.g. Fitness">
+            </div>
+            <div class="form-group mt-3">
+                <label>Duration (Days)</label>
+                <input type="number" id="newChallengeDuration" class="form-control" value="7">
+            </div>
+            <div class="flex justify-between mt-4">
+                <button class="btn btn-secondary"
+                    onclick="document.getElementById('challengeModal').style.display='none'">Cancel</button>
+                <button class="btn btn-primary" onclick="submitNewChallenge()">Launch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modular JS loading -->
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>
